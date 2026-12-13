@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f0e7">
+<title>나의 디지털 학습 대시보드</title>
+<style>
+:root{
+  --bg:#f6f2ea;--paper:#fffdf9;--ink:#30352f;--muted:#777b70;
+  --green:#657b62;--green-dark:#455d48;--sage:#e8eee4;
+  --sand:#eee3d3;--line:#e8e1d6;--gold:#c59b5b;--rose:#f2e7df;
+  --shadow:0 8px 28px rgba(65,58,45,.07);--radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;line-height:1.6}
+button,input{font:inherit}
+.wrap{max-width:1180px;margin:auto;padding:30px 24px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:22px}
+.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:.08em}
+.brand strong{font-size:17px}
+.date{font-size:13px;color:var(--muted);background:#fffaf2;padding:9px 14px;border:1px solid var(--line);border-radius:30px}
+.hero{background:linear-gradient(120deg,#e8eee4,#f3e9dc);border-radius:28px;padding:34px 38px;display:grid;grid-template-columns:1.5fr .8fr;gap:24px;align-items:center;margin-bottom:24px}
+.eyebrow{color:var(--green-dark);font-weight:700;font-size:12px;letter-spacing:.12em}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.25;margin:10px 0 12px;letter-spacing:-.04em}
+.hero p{margin:0;color:#596255;max-width:610px}
+.hero-note{background:rgba(255,253,249,.75);border:1px solid rgba(255,255,255,.8);padding:20px 22px;border-radius:20px}
+.hero-note .label{font-size:12px;color:var(--muted)}
+.hero-note strong{display:block;font-size:22px;margin:4px 0}
+.hero-note span{font-size:13px;color:var(--muted)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:32px 2px 14px}
+.section-head h2{font-size:20px;margin:0;letter-spacing:-.03em}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.search{width:min(260px,48vw);border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 13px;outline:none}
+.search:focus{border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:21px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:220px;transition:.18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(65,58,45,.11)}
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.icon{width:43px;height:43px;border-radius:14px;background:var(--sage);display:grid;place-items:center;font-size:21px}
+.tag{font-size:11px;font-weight:700;color:var(--green-dark);background:var(--sage);padding:5px 9px;border-radius:20px}
+.card h3{font-size:18px;margin:14px 0 5px}
+.card p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.topic-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.topic{font-size:11px;color:#666b60;background:#f4f1eb;padding:5px 8px;border-radius:7px}
+.card button{margin-top:16px;text-align:left;border:0;background:transparent;color:var(--green-dark);font-weight:700;padding:0;cursor:pointer}
+.card button span{font-size:18px;vertical-align:-1px}
+.progress-panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.progress-row{display:grid;grid-template-columns:150px 1fr 45px;gap:14px;align-items:center;margin:12px 0}
+.progress-row strong{font-size:13px}
+.track{height:9px;background:#eeeae2;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .25s}
+.percent{text-align:right;color:var(--muted);font-size:12px}
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tool{background:#fffaf2;border:1px solid var(--line);border-radius:16px;padding:17px}
+.tool strong{display:block;font-size:14px;margin-bottom:4px}
+.tool p{font-size:12px;color:var(--muted);margin:0}
+.footer{margin-top:34px;text-align:center;color:#89897f;font-size:12px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(34,39,33,.38);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal-backdrop.show{display:flex}
+.modal{width:min(560px,100%);max-height:85vh;overflow:auto;background:var(--paper);border-radius:22px;padding:25px;box-shadow:0 20px 60px #0002}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal h2{margin:0;font-size:22px}
+.close{border:0;background:#f1eee7;border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:20px}
+.modal-intro{color:var(--muted);font-size:13px}
+.lesson-list{list-style:none;padding:0;margin:18px 0}
+.lesson-list li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lesson-list input{accent-color:var(--green);width:17px;height:17px}
+.modal-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:10px 15px;cursor:pointer;font-weight:700}
+.btn-primary{background:var(--green);color:white}
+.btn-light{background:#f1eee7;color:var(--ink)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#303a30;color:white;padding:11px 17px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.toast.show{opacity:1}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.tools-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.wrap{padding:18px 14px 40px}header{align-items:flex-start}.date{font-size:11px}.hero{padding:25px 22px}.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.search{width:100%}.progress-row{grid-template-columns:105px 1fr 36px;gap:8px}.tools-grid{grid-template-columns:1fr}.card{min-height:195px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div><small>MY LEARNING SPACE</small><strong>디지털 학습 대시보드</strong></div>
+    </div>
+    <div class="date" id="today"></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">LEARN · PRACTICE · CREATE</div>
+      <h1>오늘의 배움이<br>내일의 실력이 됩니다.</h1>
+      <p>AI 에이전트와 바이브코딩을 차근차근 배우고, 작은 실습을 통해 나만의 디지털 도구를 만들어 보세요.</p>
+    </div>
+    <div class="hero-note">
+      <div class="label">나의 핵심 학습 방향</div>
+      <strong>AI 에이전트 70% · 바이브코딩 30%</strong>
+      <span>기초 개념부터 직접 만드는 실습까지</span>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <div><h2>나의 학습 공간</h2><p>카드를 눌러 학습 주제와 세부 항목을 확인하세요.</p></div>
+    <input class="search" id="search" type="search" placeholder="학습 주제 검색하기" aria-label="학습 주제 검색">
+  </div>
+  <main class="grid" id="cards"></main>
+
+  <div class="section-head">
+    <div><h2>학습 진행 현황</h2><p>각 영역에서 완료한 항목을 체크하면 진행률이 저장됩니다.</p></div>
+  </div>
+  <section class="progress-panel" id="progress"></section>
+
+  <div class="section-head">
+    <div><h2>함께 활용할 학습 도구</h2><p>만들고, 정리하고, 인터넷에 공개하는 데 사용하는 도구입니다.</p></div>
+  </div>
+  <section class="tools-grid">
+    <div class="tool"><strong>📝 PRD / Markdown</strong><p>만들 프로그램의 목적과 기능을 글로 정리하는 문서</p></div>
+    <div class="tool"><strong>💻 HTML · CSS · JavaScript</strong><p>웹페이지의 구조, 디자인, 동작을 만드는 기본 기술</p></div>
+    <div class="tool"><strong>🚀 GitHub · Netlify</strong><p>코드를 보관하고 완성한 웹페이지를 인터넷에 배포하는 서비스</p></div>
+  </section>
+
+  <footer class="footer">나의 디지털 학습 대시보드 · 작은 실습부터 꾸준히</footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">학습 주제</h2><button class="close" id="closeModal" aria-label="닫기">×</button></div>
+    <p class="modal-intro" id="modalIntro"></p>
+    <ul class="lesson-list" id="lessonList"></ul>
+    <div class="modal-actions"><span class="modal-intro">체크한 내용은 이 브라우저에 자동 저장됩니다.</span><button class="btn btn-primary" id="doneBtn">확인</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const learningAreas = [
+ {id:"agent",title:"AI 에이전트",icon:"🤖",tag:"핵심 학습 · 70%",desc:"질문에 답하는 챗봇을 넘어, 목표를 이해하고 도구를 사용해 일을 수행하는 AI를 배웁니다.",topics:["에이전트의 개념","챗봇과 에이전트 차이","프롬프트 설계","도구와 앱 연결","AI 개인비서","나만의 에이전트"],lessons:["AI 에이전트란 무엇인가?","챗봇과 AI 에이전트는 어떻게 다를까?","에이전트의 작동 순서 이해하기","누가·상황·요청·조건으로 프롬프트 작성하기","도구와 외부 서비스 연결 이해하기","문서 요약 및 생활정보 에이전트 구상하기","나만의 AI 개인비서 기획하기"]},
+ {id:"vibe",title:"바이브코딩",icon:"✨",tag:"핵심 학습 · 30%",desc:"코드를 모두 직접 쓰기보다, 원하는 결과를 자연어로 설명하며 프로그램을 만들어 봅니다.",topics:["바이브코딩 개념","PRD 작성","HTML 기초","GitHub","Netlify 배포"],lessons:["바이브코딩의 뜻과 활용 사례","PRD가 필요한 이유와 작성법","HTML·CSS·JavaScript 역할 구분하기","GitHub 저장소 만들고 파일 올리기","Netlify로 웹페이지 배포하기","배포 URL 확인하고 공유하기"]},
+ {id:"code",title:"프로그래밍 기초",icon:"🧩",tag:"기초 다지기",desc:"바이브코딩 결과를 이해하고 수정할 수 있도록 웹과 프로그램의 기본 원리를 익힙니다.",topics:["HTML","CSS","JavaScript","Python","API"],lessons:["HTML: 웹페이지의 뼈대 만들기","CSS: 글자와 화면 꾸미기","JavaScript: 버튼과 기능 움직이기","Python: 데이터 처리와 자동화 이해하기","API: 프로그램끼리 연결하는 방법 이해하기","HTML 파일을 브라우저에서 실행하기"]},
+ {id:"projects",title:"실습 프로젝트",icon:"🛠️",tag:"직접 만들기",desc:"배운 내용을 작고 실제로 사용할 수 있는 결과물로 완성합니다.",topics:["할 일 앱","학습 대시보드","퀴즈 페이지","문서 요약 도우미"],lessons:["간단한 할 일 관리 앱 만들기","나만의 디지털 학습 대시보드 만들기","교육용 퀴즈 웹페이지 만들기","문서 요약 도우미 기획하기","강사 포트폴리오 페이지 만들기"]},
+ {id:"library",title:"학습 자료 보관함",icon:"📚",tag:"자료 정리",desc:"학습 중 만든 문서와 코드, 참고 자료를 한곳에서 관리하는 영역입니다.",topics:["PRD 문서","MD 문서","코드 파일","참고 링크"],lessons:["PRD와 MD 파일 구분하기","HTML·CSS·JS 파일 정리하기","실습 결과물과 버전 관리하기","참고 링크와 학습 메모 정리하기"]},
+ {id:"extra",title:"나의 다른 학습",icon:"🌱",tag:"보조 학습",desc:"AI 활용 전자책, 영어 공부, IT 강의 자료 등 관심 분야도 함께 정리합니다.",topics:["AI 전자책","영어 공부","강의 자료","강사 포트폴리오"],lessons:["AI를 활용한 전자책 만들기","영어 원서와 짧은 글 읽기","성인 대상 IT 강의 자료 만들기","나의 강사 포트폴리오 정리하기"]}
+];
+const storageKey="digitalDashboardProgressV1";
+let progressData=JSON.parse(localStorage.getItem(storageKey)||"{}");
+let activeArea=null;
+const $=s=>document.querySelector(s);
+function save(){localStorage.setItem(storageKey,JSON.stringify(progressData));renderProgress();}
+function completed(id){return (progressData[id]||[]).length;}
+function renderCards(filter=""){
+ const root=$("#cards");root.innerHTML="";
+ const q=filter.trim().toLowerCase();
+ learningAreas.filter(a=>(a.title+" "+a.desc+" "+a.topics.join(" ")+" "+a.lessons.join(" ")).toLowerCase().includes(q)).forEach(a=>{
+  const count=completed(a.id),pct=Math.round(count/a.lessons.length*100);
+  const card=document.createElement("article");card.className="card";
+  card.innerHTML=`<div class="card-top"><div class="icon">${a.icon}</div><span class="tag">${a.tag}</span></div><h3>${a.title}</h3><p>${a.desc}</p><div class="topic-list">${a.topics.slice(0,4).map(t=>`<span class="topic">${t}</span>`).join("")}</div><button type="button">학습 내용 보기 <span>→</span> <small style="float:right;color:#85877e;font-weight:500">${pct}% 완료</small></button>`;
+  card.querySelector("button").addEventListener("click",()=>openArea(a.id));root.appendChild(card);
+ });
+ if(!root.children.length)root.innerHTML='<p style="color:#777">검색 결과가 없습니다. 다른 단어로 검색해 보세요.</p>';
+}
+function renderProgress(){
+ $("#progress").innerHTML=learningAreas.map(a=>{
+  const pct=Math.round(completed(a.id)/a.lessons.length*100);
+  return `<div class="progress-row"><strong>${a.icon} ${a.title}</strong><div class="track"><div class="fill" style="width:${pct}%"></div></div><div class="percent">${pct}%</div></div>`;
+ }).join("");
+}
+function openArea(id){
+ activeArea=learningAreas.find(a=>a.id===id);if(!activeArea)return;
+ $("#modalTitle").textContent=activeArea.title;
+ $("#modalIntro").textContent=activeArea.desc;
+ $("#lessonList").innerHTML=activeArea.lessons.map((l,i)=>`<li><input type="checkbox" id="lesson${i}" data-index="${i}" ${(progressData[id]||[]).includes(i)?"checked":""}><label for="lesson${i}">${l}</label></li>`).join("");
+ $("#lessonList").querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{
+  const idx=Number(el.dataset.index);const list=progressData[id]||[];
+  progressData[id]=el.checked?[...new Set([...list,idx])]:list.filter(x=>x!==idx);save();renderCards($("#search").value);
+ }));
+ $("#modalBackdrop").classList.add("show");
+}
+function closeModal(){$("#modalBackdrop").classList.remove("show");}
+$("#closeModal").addEventListener("click",closeModal);
+$("#doneBtn").addEventListener("click",closeModal);
+$("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+$("#search").addEventListener("input",e=>renderCards(e.target.value));
+$("#today").textContent=new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
+renderCards();renderProgress();
+</script>
+</body>
+</html>
